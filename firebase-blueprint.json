@@ -1,0 +1,369 @@
+{
+  "entities": {
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "An AI video creation project owned by a signed-in creator.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the project owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Video topic prompt."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["HI", "EN"],
+          "description": "Primary narration and script language."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["LANDSCAPE_16_9", "SHORTS_9_16"],
+          "description": "YouTube 16:9 or Shorts 9:16 aspect ratio."
+        },
+        "targetDurationSec": {
+          "type": "integer",
+          "description": "Target video duration in seconds."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "PLANNED", "READY", "EXPORTED"],
+          "description": "Current project workflow stage."
+        },
+        "researchSummary": {
+          "type": "string",
+          "description": "AI Director topic research notes and hook angle."
+        },
+        "scriptText": {
+          "type": "string",
+          "description": "Full generated narration script."
+        },
+        "voiceId": {
+          "type": "string",
+          "description": "Selected voice identifier."
+        },
+        "voiceSpeed": {
+          "type": "number",
+          "description": "Voiceover speech rate multiplier."
+        },
+        "voiceVolume": {
+          "type": "number",
+          "description": "Voiceover volume level."
+        },
+        "subtitlesEnabled": {
+          "type": "boolean",
+          "description": "Whether burned-in subtitles are enabled."
+        },
+        "subtitleStyle": {
+          "type": "string",
+          "enum": ["CLASSIC", "BOLD_NEON", "MINIMAL"],
+          "description": "Subtitle visual style preset."
+        },
+        "transitionStyle": {
+          "type": "string",
+          "enum": ["FADE", "SLIDE", "ZOOM_CUT", "NONE"],
+          "description": "Transition style between scenes."
+        },
+        "musicPreset": {
+          "type": "string",
+          "enum": ["NONE", "CINEMATIC_PULSE", "LOFI_AMBIENT", "TECH_SYNTH"],
+          "description": "Optional background music track preset."
+        },
+        "musicVolume": {
+          "type": "number",
+          "description": "Background music mix volume."
+        },
+        "youtubeTitle": {
+          "type": "string",
+          "description": "Generated YouTube video title."
+        },
+        "youtubeDescription": {
+          "type": "string",
+          "description": "Generated YouTube video description."
+        },
+        "youtubeTags": {
+          "type": "array",
+          "description": "SEO tags for YouTube upload."
+        },
+        "youtubeHashtags": {
+          "type": "array",
+          "description": "Hashtags for YouTube upload."
+        },
+        "youtubeChapters": {
+          "type": "string",
+          "description": "Timestamped YouTube chapters."
+        },
+        "thumbnailLocalPath": {
+          "type": "string",
+          "description": "Device path to generated YouTube thumbnail."
+        },
+        "exportedVideoPath": {
+          "type": "string",
+          "description": "Device path to rendered MP4 file."
+        },
+        "exportedDurationSec": {
+          "type": "integer",
+          "description": "Final exported video duration in seconds."
+        },
+        "exportedFileSizeBytes": {
+          "type": "integer",
+          "description": "Exported MP4 file size in bytes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "topic",
+        "language",
+        "aspectRatio",
+        "targetDurationSec",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoScene": {
+      "title": "VideoScene",
+      "description": "An individual scene within a video project with hybrid image or video clip assignment.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Parent project ID."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Zero-based scene position in timeline."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short scene title."
+        },
+        "narrationText": {
+          "type": "string",
+          "description": "Spoken narration lines for this scene."
+        },
+        "visualPrompt": {
+          "type": "string",
+          "description": "Visual generation prompt."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["IMAGE", "VIDEO_CLIP"],
+          "description": "Hybrid visual type decided by AI Director or user."
+        },
+        "aiReason": {
+          "type": "string",
+          "description": "AI Director rationale for choosing image vs moving video clip."
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Scene duration in seconds."
+        },
+        "assetStatus": {
+          "type": "string",
+          "enum": ["PENDING", "GENERATING", "READY", "REQUIRES_EXTERNAL_KEY", "FAILED"],
+          "description": "Generation status of the visual asset."
+        },
+        "localAssetPath": {
+          "type": "string",
+          "description": "Device file path to generated visual image/frame."
+        },
+        "localAudioPath": {
+          "type": "string",
+          "description": "Device file path to synthesized narration audio."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "orderIndex",
+        "title",
+        "mediaType",
+        "durationSec",
+        "assetStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExportHistoryItem": {
+      "title": "ExportHistoryItem",
+      "description": "Immutable record of a completed MP4 export.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Source project ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Exported video title."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["HI", "EN"],
+          "description": "Video language."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["LANDSCAPE_16_9", "SHORTS_9_16"],
+          "description": "Video aspect ratio."
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Rendered duration in seconds."
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "Rendered MP4 size in bytes."
+        },
+        "localFilePath": {
+          "type": "string",
+          "description": "Local file path to exported MP4."
+        },
+        "renderMode": {
+          "type": "string",
+          "enum": ["ON_DEVICE_MP4", "CLOUD_SERVER"],
+          "description": "Rendering engine used."
+        },
+        "sceneCount": {
+          "type": "integer",
+          "description": "Number of scenes in rendered video."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server export timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "title",
+        "language",
+        "aspectRatio",
+        "durationSec",
+        "renderMode",
+        "sceneCount",
+        "createdAt"
+      ]
+    },
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "Per-user studio preferences and server backend endpoint configuration (no secret keys stored).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "enum": ["HI", "EN"],
+          "description": "Default script and voice language."
+        },
+        "defaultAspectRatio": {
+          "type": "string",
+          "enum": ["LANDSCAPE_16_9", "SHORTS_9_16"],
+          "description": "Default export format."
+        },
+        "defaultDurationSec": {
+          "type": "integer",
+          "description": "Default video duration."
+        },
+        "externalVideoEndpoint": {
+          "type": "string",
+          "description": "Optional backend server URL for external video clip generation."
+        },
+        "externalVoiceEndpoint": {
+          "type": "string",
+          "description": "Optional backend server URL for cloud voiceover."
+        },
+        "cloudRenderEndpoint": {
+          "type": "string",
+          "description": "Optional backend server URL for cloud MP4 rendering."
+        },
+        "preferredVoiceMode": {
+          "type": "string",
+          "enum": ["ON_DEVICE_TTS", "EXTERNAL_CLOUD_TTS"],
+          "description": "Preferred voice generation mode."
+        },
+        "preferredVideoMode": {
+          "type": "string",
+          "enum": ["HYBRID_MOTION_ENGINE", "EXTERNAL_VIDEO_API"],
+          "description": "Preferred video clip generation mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "defaultLanguage",
+        "defaultAspectRatio",
+        "defaultDurationSec",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "User-owned video creation projects."
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/VideoScene" },
+      "description": "Ordered scenes belonging to a video project."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/ExportHistoryItem" },
+      "description": "Immutable export history entries for a user."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioSettings" },
+      "description": "User studio settings document."
+    }
+  }
+}

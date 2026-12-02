@@ -1,0 +1,6 @@
+{
+  "name": "Maker Video AI Studio",
+  "description": "AI video creation studio with topic-to-script direction, hybrid image and video scene generation, Hindi voiceover, timeline editing, MP4 export, and YouTube packaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

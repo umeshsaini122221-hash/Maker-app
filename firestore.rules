@@ -1,0 +1,256 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['HI', 'EN'];
+    }
+
+    function isValidAspectRatio(ratio) {
+      return ratio in ['LANDSCAPE_16_9', 'SHORTS_9_16'];
+    }
+
+    function isValidProjectStatus(status) {
+      return status in ['DRAFT', 'PLANNED', 'READY', 'EXPORTED'];
+    }
+
+    function isValidSubtitleStyle(style) {
+      return style in ['CLASSIC', 'BOLD_NEON', 'MINIMAL'];
+    }
+
+    function isValidTransitionStyle(style) {
+      return style in ['FADE', 'SLIDE', 'ZOOM_CUT', 'NONE'];
+    }
+
+    function isValidMusicPreset(preset) {
+      return preset in ['NONE', 'CINEMATIC_PULSE', 'LOFI_AMBIENT', 'TECH_SYNTH'];
+    }
+
+    function isValidMediaType(mediaType) {
+      return mediaType in ['IMAGE', 'VIDEO_CLIP'];
+    }
+
+    function isValidAssetStatus(status) {
+      return status in ['PENDING', 'GENERATING', 'READY', 'REQUIRES_EXTERNAL_KEY', 'FAILED'];
+    }
+
+    function isValidRenderMode(mode) {
+      return mode in ['ON_DEVICE_MP4', 'CLOUD_SERVER'];
+    }
+
+    function isValidVoiceMode(mode) {
+      return mode in ['ON_DEVICE_TTS', 'EXTERNAL_CLOUD_TTS'];
+    }
+
+    function isValidVideoMode(mode) {
+      return mode in ['HYBRID_MOTION_ENGINE', 'EXTERNAL_VIDEO_API'];
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 500 &&
+             isValidLanguage(data.language) &&
+             isValidAspectRatio(data.aspectRatio) &&
+             data.targetDurationSec is int && data.targetDurationSec >= 15 && data.targetDurationSec <= 300 &&
+             isValidProjectStatus(data.status) &&
+             (!('researchSummary' in data) || (data.researchSummary is string && data.researchSummary.size() <= 2000)) &&
+             (!('scriptText' in data) || (data.scriptText is string && data.scriptText.size() <= 8000)) &&
+             (!('voiceId' in data) || (data.voiceId is string && data.voiceId.size() <= 120)) &&
+             (!('voiceSpeed' in data) || (data.voiceSpeed is number && data.voiceSpeed >= 0.5 && data.voiceSpeed <= 2.0)) &&
+             (!('voiceVolume' in data) || (data.voiceVolume is number && data.voiceVolume >= 0.0 && data.voiceVolume <= 1.0)) &&
+             (!('subtitlesEnabled' in data) || data.subtitlesEnabled is bool) &&
+             (!('subtitleStyle' in data) || (data.subtitleStyle is string && isValidSubtitleStyle(data.subtitleStyle))) &&
+             (!('transitionStyle' in data) || (data.transitionStyle is string && isValidTransitionStyle(data.transitionStyle))) &&
+             (!('musicPreset' in data) || (data.musicPreset is string && isValidMusicPreset(data.musicPreset))) &&
+             (!('musicVolume' in data) || (data.musicVolume is number && data.musicVolume >= 0.0 && data.musicVolume <= 0.5)) &&
+             (!('youtubeTitle' in data) || (data.youtubeTitle is string && data.youtubeTitle.size() <= 120)) &&
+             (!('youtubeDescription' in data) || (data.youtubeDescription is string && data.youtubeDescription.size() <= 5000)) &&
+             (!('youtubeTags' in data) || (data.youtubeTags is list && data.youtubeTags.size() <= 20 && (data.youtubeTags.size() == 0 || data.youtubeTags[0] is string))) &&
+             (!('youtubeHashtags' in data) || (data.youtubeHashtags is list && data.youtubeHashtags.size() <= 10 && (data.youtubeHashtags.size() == 0 || data.youtubeHashtags[0] is string))) &&
+             (!('youtubeChapters' in data) || (data.youtubeChapters is string && data.youtubeChapters.size() <= 2000)) &&
+             (!('thumbnailLocalPath' in data) || (data.thumbnailLocalPath is string && data.thumbnailLocalPath.size() <= 500)) &&
+             (!('exportedVideoPath' in data) || (data.exportedVideoPath is string && data.exportedVideoPath.size() <= 500)) &&
+             (!('exportedDurationSec' in data) || (data.exportedDurationSec is int && data.exportedDurationSec >= 0 && data.exportedDurationSec <= 600)) &&
+             (!('exportedFileSizeBytes' in data) || (data.exportedFileSizeBytes is int && data.exportedFileSizeBytes >= 0 && data.exportedFileSizeBytes <= 500000000));
+    }
+
+    function isValidScene(data, userId, projectId) {
+      return data.userId is string && data.userId == userId &&
+             data.projectId is string && data.projectId == projectId &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 50 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             (!('narrationText' in data) || (data.narrationText is string && data.narrationText.size() <= 1500)) &&
+             (!('visualPrompt' in data) || (data.visualPrompt is string && data.visualPrompt.size() <= 1500)) &&
+             isValidMediaType(data.mediaType) &&
+             (!('aiReason' in data) || (data.aiReason is string && data.aiReason.size() <= 400)) &&
+             data.durationSec is int && data.durationSec >= 2 && data.durationSec <= 30 &&
+             isValidAssetStatus(data.assetStatus) &&
+             (!('localAssetPath' in data) || (data.localAssetPath is string && data.localAssetPath.size() <= 500)) &&
+             (!('localAudioPath' in data) || (data.localAudioPath is string && data.localAudioPath.size() <= 500));
+    }
+
+    function isValidHistoryItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             isValidLanguage(data.language) &&
+             isValidAspectRatio(data.aspectRatio) &&
+             data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 600 &&
+             (!('fileSizeBytes' in data) || (data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 500000000)) &&
+             (!('localFilePath' in data) || (data.localFilePath is string && data.localFilePath.size() <= 500)) &&
+             isValidRenderMode(data.renderMode) &&
+             data.sceneCount is int && data.sceneCount >= 1 && data.sceneCount <= 50;
+    }
+
+    function isValidSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidLanguage(data.defaultLanguage) &&
+             isValidAspectRatio(data.defaultAspectRatio) &&
+             data.defaultDurationSec is int && data.defaultDurationSec >= 15 && data.defaultDurationSec <= 300 &&
+             (!('externalVideoEndpoint' in data) || (data.externalVideoEndpoint is string && data.externalVideoEndpoint.size() <= 300)) &&
+             (!('externalVoiceEndpoint' in data) || (data.externalVoiceEndpoint is string && data.externalVoiceEndpoint.size() <= 300)) &&
+             (!('cloudRenderEndpoint' in data) || (data.cloudRenderEndpoint is string && data.cloudRenderEndpoint.size() <= 300)) &&
+             (!('preferredVoiceMode' in data) || isValidVoiceMode(data.preferredVoiceMode)) &&
+             (!('preferredVideoMode' in data) || isValidVideoMode(data.preferredVideoMode));
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'topic', 'language', 'aspectRatio', 'targetDurationSec', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'topic', 'language', 'aspectRatio', 'targetDurationSec', 'status',
+                         'researchSummary', 'scriptText', 'voiceId', 'voiceSpeed', 'voiceVolume',
+                         'subtitlesEnabled', 'subtitleStyle', 'transitionStyle', 'musicPreset', 'musicVolume',
+                         'youtubeTitle', 'youtubeDescription', 'youtubeTags', 'youtubeHashtags', 'youtubeChapters',
+                         'thumbnailLocalPath', 'exportedVideoPath', 'exportedDurationSec', 'exportedFileSizeBytes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'topic', 'language', 'aspectRatio', 'targetDurationSec', 'status',
+                         'researchSummary', 'scriptText', 'voiceId', 'voiceSpeed', 'voiceVolume',
+                         'subtitlesEnabled', 'subtitleStyle', 'transitionStyle', 'musicPreset', 'musicVolume',
+                         'youtubeTitle', 'youtubeDescription', 'youtubeTags', 'youtubeHashtags', 'youtubeChapters',
+                         'thumbnailLocalPath', 'exportedVideoPath', 'exportedDurationSec', 'exportedFileSizeBytes',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /scenes/{sceneId} {
+        allow list: if isOwner(userId) && isValidId(projectId);
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/projects/$(projectId)) &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'orderIndex', 'title', 'mediaType', 'durationSec', 'assetStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'orderIndex', 'title', 'narrationText', 'visualPrompt',
+                           'mediaType', 'aiReason', 'durationSec', 'assetStatus', 'localAssetPath', 'localAudioPath',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidScene(incoming(), userId, projectId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidScene(incoming(), userId, projectId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'orderIndex', 'title', 'narrationText', 'visualPrompt',
+                           'mediaType', 'aiReason', 'durationSec', 'assetStatus', 'localAssetPath', 'localAudioPath',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+      }
+    }
+
+    match /users/{userId}/history/{historyId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(historyId);
+      allow create: if isOwner(userId) &&
+                       isValidId(historyId) &&
+                       incoming().keys().hasAll(['userId', 'projectId', 'title', 'language', 'aspectRatio', 'durationSec', 'renderMode', 'sceneCount', 'createdAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'projectId', 'title', 'language', 'aspectRatio',
+                         'durationSec', 'fileSizeBytes', 'localFilePath', 'renderMode', 'sceneCount', 'createdAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidHistoryItem(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(historyId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && settingId == 'preferences';
+      allow create: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().keys().hasAll(['userId', 'defaultLanguage', 'defaultAspectRatio', 'defaultDurationSec', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'defaultLanguage', 'defaultAspectRatio', 'defaultDurationSec',
+                         'externalVideoEndpoint', 'externalVoiceEndpoint', 'cloudRenderEndpoint',
+                         'preferredVoiceMode', 'preferredVideoMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSettings(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'defaultLanguage', 'defaultAspectRatio', 'defaultDurationSec',
+                         'externalVideoEndpoint', 'externalVoiceEndpoint', 'cloudRenderEndpoint',
+                         'preferredVoiceMode', 'preferredVideoMode', 'updatedAt'
+                       ]);
+      allow delete: if false;
+    }
+  }
+}
